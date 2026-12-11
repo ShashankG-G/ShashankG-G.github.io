@@ -728,6 +728,12 @@
 }
 @media(max-width:560px){#ai-cyber .ac-dots{grid-template-columns:repeat(20,1fr)}}
 </style>
+<style id="intro-reel-style">
+#introReel{position:fixed;inset:0;z-index:100000;background:#000;opacity:0;visibility:hidden;transition:opacity .5s ease}
+#introReel.show{opacity:1;visibility:visible}
+#introReel.gone{display:none}
+#introReel iframe{width:100%;height:100%;border:0;display:block}
+</style>
 </head>
 <body>
 
@@ -1404,7 +1410,7 @@
   (function(){
     const boot=document.getElementById('boot'), pct=document.getElementById('bootPct'), bar=document.getElementById('bootBar');
     const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let done=false; const finish=()=>{ if(done) return; done=true; boot.classList.add('out'); setTimeout(()=>boot.remove(),1000); document.body.classList.add('ready'); };
+    let done=false; const finish=()=>{ if(done) return; done=true; boot.classList.add('out'); setTimeout(()=>boot.remove(),1000); document.body.classList.add('ready'); if(window.__playIntro)window.__playIntro(); };
     if(reduce){ finish(); return; }
     const t0=performance.now(), D=1700;
     (function tick(){ const p=Math.min(1,(performance.now()-t0)/D); const e=1-Math.pow(1-p,3);
@@ -1926,6 +1932,18 @@
     window.tellDebug=S;
   })();
 
+</script>
+<div id="introReel" aria-hidden="true"><iframe id="introFrame" title="Intro reel" allow="autoplay; fullscreen"></iframe></div>
+<script>
+(function(){
+  var ov=document.getElementById('introReel'), fr=document.getElementById('introFrame'), gone=false;
+  window.__playIntro=function(){ if(gone||ov.dataset.started)return; ov.dataset.started='1';
+    fr.src='intro.html'; requestAnimationFrame(function(){ov.classList.add('show');ov.setAttribute('aria-hidden','false');}); };
+  function hide(){ if(gone)return; gone=true; ov.classList.remove('show'); ov.setAttribute('aria-hidden','true');
+    try{document.getElementById('top').scrollIntoView();}catch(e){}
+    setTimeout(function(){ ov.classList.add('gone'); try{fr.src='about:blank';}catch(e){} },650); }
+  window.addEventListener('message',function(e){ if(e&&e.data==='reel:enter')hide(); });
+})();
 </script>
 </body>
 </html>
